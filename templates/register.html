@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block auth_content %}
+
+<div class="container mt-5" style="max-width:400px;">
+    <div class="card p-4 shadow">
+        <h4 class="text-center mb-3">Register User</h4>
+
+        <form method="POST">
+            <div class="mb-3">
+                <label>Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">Register</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <a href="/">Kembali ke Login</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

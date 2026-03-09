@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3 class="mb-4">Tambah Kendaraan Kredit</h3>
+
+<div class="card shadow p-4" style="max-width:700px">
+
+<form method="POST" enctype="multipart/form-data">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+<label>Merk Motor</label>
+<input type="text" name="merk" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Nama Motor</label>
+<input type="text" name="nama_motor" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Harga Motor</label>
+<input type="number" name="harga" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+
+<label>Upload Gambar Motor</label>
+
+<input 
+type="file" 
+name="gambar" 
+class="form-control"
+accept=".jpg,.jpeg,.png"
+required
+>
+
+</div>
+
+</div>
+
+<button type="submit" class="btn btn-success">
+Simpan Motor
+</button>
+
+<a href="{{ url_for('kendaraan_admin') }}" class="btn btn-secondary">
+Kembali
+</a>
+
+</form>
+
+</div>
+
+{% endblock %}

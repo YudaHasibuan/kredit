@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3 class="mb-4">Dashboard Pengajuan Saya</h3>
+
+<a href="/motor" class="btn btn-primary mb-3">+ Ajukan Kredit</a>
+
+<table class="table table-bordered shadow">
+
+    <thead class="table-dark">
+        <tr>
+            <th>Umur</th>
+            <th>Penghasilan</th>
+            <th>Lama Kredit</th>
+            <th>Keputusan Naive Bayes</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for p in data %}
+
+        <tr>
+
+            <td>{{ p.umur }}</td>
+
+            <td>Rp {{ "{:,.0f}".format(p.penghasilan) }}</td>
+
+            <td>{{ p.lama_kredit }}</td>
+
+            <td>
+
+                {% if p.status_kredit == "Layak" %}
+
+                    <span class="badge bg-success">Layak</span>
+
+                {% else %}
+
+                    <span class="badge bg-danger">Tidak Layak</span>
+
+                {% endif %}
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+
+.motor-card{
+border:none;
+border-radius:15px;
+overflow:hidden;
+transition:0.3s;
+box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+.motor-card:hover{
+transform:translateY(-6px);
+box-shadow:0 15px 30px rgba(0,0,0,0.12);
+}
+
+.motor-img{
+height:200px;
+object-fit:cover;
+}
+
+.motor-price{
+color:#2e7d32;
+font-weight:600;
+font-size:20px;
+}
+
+.btn-kredit{
+background:#1976d2;
+border:none;
+border-radius:8px;
+padding:10px;
+}
+
+.btn-kredit:hover{
+background:#0d47a1;
+}
+
+</style>
+
+
+<h3 class="mb-4">Pilih Motor Kredit</h3>
+
+<div class="row">
+
+{% for m in data %}
+
+<div class="col-md-4 mb-4">
+
+<div class="card motor-card">
+
+{% if m.gambar %}
+<img src="/static/uploads/{{ m.gambar }}" class="card-img-top motor-img">
+{% else %}
+<img src="https://via.placeholder.com/400x200?text=Motor" class="card-img-top motor-img">
+{% endif %}
+
+<div class="card-body">
+
+<h5 class="mb-2">
+{{ m.merk }} {{ m.nama_motor }}
+</h5>
+
+<p class="motor-price">
+Rp {{ "{:,.0f}".format(m.harga) }}
+</p>
+
+<a href="/user/pengajuan/{{ m.id }}" class="btn btn-kredit w-100 text-white">
+Ajukan Kredit
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

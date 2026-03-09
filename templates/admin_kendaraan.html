@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3 class="mb-4">Kelola Kendaraan Kredit</h3>
+
+<a href="{{ url_for('tambah_kendaraan') }}" class="btn btn-success mb-3">
++ Tambah Motor
+</a>
+
+<div class="card shadow p-4">
+
+<table class="table table-bordered table-striped">
+
+<thead class="table-dark">
+
+<tr>
+<th>No</th>
+<th>Merk</th>
+<th>Nama Motor</th>
+<th>Harga</th>
+<th>Gambar</th>
+<th>Aksi</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% if data %}
+
+{% for k in data %}
+
+<tr>
+
+<td>{{ loop.index }}</td>
+
+<td>{{ k.merk }}</td>
+
+<td>{{ k.nama_motor }}</td>
+
+<td>Rp {{ "{:,.0f}".format(k.harga) }}</td>
+
+<td>
+
+{% if k.gambar %}
+<img src="{{ url_for('static', filename='uploads/' + k.gambar) }}" width="120" class="rounded">
+{% else %}
+<span class="text-muted">Tidak ada gambar</span>
+{% endif %}
+
+</td>
+
+<td>
+
+<a href="/admin/kendaraan/hapus/{{ k.id }}" 
+class="btn btn-danger btn-sm"
+onclick="return confirm('Yakin ingin menghapus motor ini?')">
+Hapus
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+{% else %}
+
+<tr>
+<td colspan="6" class="text-center text-muted">
+Belum ada data motor
+</td>
+</tr>
+
+{% endif %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}

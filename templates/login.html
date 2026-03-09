@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+{% block auth_content %}
+
+<style>
+
+body{
+background: linear-gradient(135deg,#e8f5e9,#f1f8e9);
+font-family:'Poppins',sans-serif;
+}
+
+.login-wrapper{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.login-container{
+display:flex;
+width:900px;
+max-width:100%;
+background:white;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 20px 40px rgba(0,0,0,0.1);
+}
+
+/* LEFT SIDE */
+
+.login-illustration{
+flex:1;
+background:linear-gradient(135deg,#2e7d32,#66bb6a);
+color:white;
+padding:40px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+
+.login-illustration h2{
+font-weight:600;
+margin-bottom:15px;
+}
+
+.login-illustration p{
+opacity:0.9;
+}
+
+.login-illustration img{
+width:100%;
+margin-top:20px;
+}
+
+/* RIGHT SIDE */
+
+.login-form{
+flex:1;
+padding:40px;
+}
+
+.login-form h4{
+font-weight:600;
+margin-bottom:25px;
+}
+
+.form-control{
+border-radius:10px;
+padding:12px;
+}
+
+.btn-login{
+background:#2e7d32;
+border:none;
+padding:12px;
+border-radius:10px;
+transition:0.3s;
+}
+
+.btn-login:hover{
+background:#1b5e20;
+transform:translateY(-2px);
+}
+
+.register-link{
+font-size:14px;
+}
+
+</style>
+
+
+<div class="login-wrapper">
+
+<div class="login-container">
+
+<!-- LEFT SIDE -->
+
+<div class="login-illustration">
+
+<h2>Sistem Manajemen Kredit</h2>
+
+<p>
+Kelola pengajuan kredit menggunakan
+analisis algoritma Naive Bayes yang
+cepat dan akurat.
+</p>
+
+<img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+
+</div>
+
+
+<!-- RIGHT SIDE -->
+
+<div class="login-form">
+
+<h4 class="text-center">Login Sistem</h4>
+
+<form method="POST">
+
+<div class="mb-3">
+
+<label>Username</label>
+
+<input type="text" name="username" class="form-control" required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Password</label>
+
+<input type="password" name="password" class="form-control" required>
+
+</div>
+
+<button class="btn btn-login w-100 text-white">
+
+Login
+
+</button>
+
+</form>
+
+<div class="text-center mt-3 register-link">
+
+Belum punya akun? <a href="{{ url_for('register') }}">Daftar</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

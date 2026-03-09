@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3 class="mb-4">Pengajuan Kredit Motor</h3>
+
+<!-- INFORMASI MOTOR -->
+<div class="card shadow mb-4 p-3">
+
+<div class="row">
+
+<div class="col-md-4">
+
+{% if kendaraan.gambar %}
+<img src="{{ url_for('static', filename='uploads/' + kendaraan.gambar) }}" 
+class="img-fluid rounded" style="max-height:200px;">
+{% endif %}
+
+</div>
+
+<div class="col-md-8">
+
+<h4>{{ kendaraan.merk }} {{ kendaraan.nama_motor }}</h4>
+
+<p class="text-muted">
+Harga Motor
+</p>
+
+<h3 class="text-success">
+Rp {{ "{:,.0f}".format(kendaraan.harga) }}
+</h3>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- FORM PENGAJUAN -->
+<form method="POST" class="card p-4 shadow">
+
+<h5 class="mb-3">Data Pemohon</h5>
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+<label>Umur</label>
+<input type="number" name="umur" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Penghasilan per Bulan</label>
+<input type="number" name="penghasilan" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Lama Kredit (bulan)</label>
+<input type="number" name="lama_kredit" class="form-control" required>
+</div>
+
+
+<!-- GPS -->
+<input type="hidden" name="latitude" id="latitude">
+<input type="hidden" name="longitude" id="longitude">
+
+<div class="col-md-12 mb-3">
+
+<div class="alert alert-info">
+
+Lokasi Anda akan terdeteksi otomatis.
+
+<br>
+
+<small id="lokasi-status">
+
+Mendeteksi lokasi...
+
+</small>
+
+</div>
+
+</div>
+
+</div>
+
+<button class="btn btn-success w-100">
+
+Kirim Pengajuan Kredit
+
+</button>
+
+</form>
+
+
+<script>
+
+function ambilLokasi(){
+
+if(navigator.geolocation){
+
+navigator.geolocation.getCurrentPosition(
+
+function(position){
+
+document.getElementById("latitude").value = position.coords.latitude;
+
+document.getElementById("longitude").value = position.coords.longitude;
+
+document.getElementById("lokasi-status").innerHTML =
+
+"Lokasi berhasil dideteksi ✓";
+
+},
+
+function(error){
+
+document.getElementById("lokasi-status").innerHTML =
+
+"Gagal mendeteksi lokasi. Aktifkan GPS.";
+
+}
+
+);
+
+}else{
+
+document.getElementById("lokasi-status").innerHTML =
+
+"Browser tidak mendukung GPS.";
+
+}
+
+}
+
+ambilLokasi();
+
+</script>
+
+{% endblock %}

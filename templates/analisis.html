@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3>Analisis Algoritma Naive Bayes</h3>
+
+<div class="row mb-4">
+
+<div class="col-md-4">
+<div class="card p-3 shadow bg-primary text-white">
+<h5>Accuracy</h5>
+<h2>{{accuracy}} %</h2>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card p-3 shadow bg-success text-white">
+<h5>Precision</h5>
+<h2>{{precision}}</h2>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card p-3 shadow bg-warning">
+<h5>Recall</h5>
+<h2>{{recall}}</h2>
+</div>
+</div>
+
+</div>
+
+
+<div class="card p-4 shadow">
+<h5>Confusion Matrix</h5>
+
+<table class="table table-bordered text-center">
+<tr>
+<th></th>
+<th>Pred Layak</th>
+<th>Pred Tidak</th>
+</tr>
+
+<tr>
+<th>Layak</th>
+<td>{{cm[0][0]}}</td>
+<td>{{cm[0][1]}}</td>
+</tr>
+
+<tr>
+<th>Tidak</th>
+<td>{{cm[1][0]}}</td>
+<td>{{cm[1][1]}}</td>
+</tr>
+
+</table>
+
+</div>
+
+{% endblock %}

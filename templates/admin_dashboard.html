@@ -1,0 +1,314 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+
+.dashboard-title{
+font-weight:600;
+margin-bottom:25px;
+}
+
+.stat-card{
+border:none;
+border-radius:15px;
+padding:20px;
+color:white;
+box-shadow:0 10px 20px rgba(0,0,0,0.08);
+transition:0.3s;
+}
+
+.stat-card:hover{
+transform:translateY(-5px);
+}
+
+.card-blue{
+background:linear-gradient(135deg,#1e88e5,#42a5f5);
+}
+
+.card-green{
+background:linear-gradient(135deg,#2e7d32,#66bb6a);
+}
+
+.card-red{
+background:linear-gradient(135deg,#c62828,#ef5350);
+}
+
+.dashboard-card{
+border:none;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+.table-modern{
+border-radius:10px;
+overflow:hidden;
+}
+
+.badge-layak{
+background:#43a047;
+padding:6px 12px;
+border-radius:20px;
+}
+
+.badge-tidak{
+background:#e53935;
+padding:6px 12px;
+border-radius:20px;
+}
+
+</style>
+
+
+<h3 class="dashboard-title">Dashboard Admin - Sistem Manajemen Kredit</h3>
+
+
+<!-- STATISTIK -->
+<div class="row mb-4">
+
+<div class="col-md-4">
+
+<div class="stat-card card-blue">
+
+<h6>Total Pengajuan</h6>
+
+<h2>{{ total }}</h2>
+
+</div>
+
+</div>
+
+
+<div class="col-md-4">
+
+<div class="stat-card card-green">
+
+<h6>Layak</h6>
+
+<h2>{{ layak }}</h2>
+
+</div>
+
+</div>
+
+
+<div class="col-md-4">
+
+<div class="stat-card card-red">
+
+<h6>Tidak Layak</h6>
+
+<h2>{{ tidak }}</h2>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- GRAFIK -->
+<div class="card dashboard-card p-4 mb-4">
+
+<h5 class="mb-3">Grafik Distribusi Hasil Naive Bayes</h5>
+
+<div style="height:260px;">
+<canvas id="statusChart"></canvas>
+</div>
+
+</div>
+
+
+
+<!-- MAP GPS -->
+<div class="card dashboard-card p-4 mb-4">
+
+<h5 class="mb-3">Monitoring Lokasi Pengajuan (GPS)</h5>
+
+<div id="map" style="height:380px;border-radius:12px;"></div>
+
+</div>
+
+
+
+<!-- TABEL DATA -->
+<div class="card dashboard-card p-4">
+
+<h5 class="mb-3">Daftar Pengajuan Kredit</h5>
+
+<div class="table-responsive">
+
+<table class="table table-hover table-modern">
+
+<thead class="table-dark">
+
+<tr>
+
+<th>User</th>
+
+<th>Umur</th>
+
+<th>Penghasilan</th>
+
+<th>Lama Kredit</th>
+
+<th>Keputusan Naive Bayes</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for p in data %}
+
+<tr>
+
+<td>{{ p.pemilik.username }}</td>
+
+<td>{{ p.umur }}</td>
+
+<td>Rp {{ "{:,.0f}".format(p.penghasilan) }}</td>
+
+<td>{{ p.lama_kredit }}</td>
+
+<td>
+
+{% if p.status_kredit == "Layak" %}
+
+<span class="badge badge-layak">Layak</span>
+
+{% else %}
+
+<span class="badge badge-tidak">Tidak Layak</span>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+
+<!-- CHART JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const ctx = document.getElementById('statusChart');
+
+new Chart(ctx, {
+
+type: 'bar',
+
+data: {
+
+labels: ['Layak','Tidak Layak'],
+
+datasets: [{
+
+label: 'Jumlah Pengajuan',
+
+data: [{{ layak }}, {{ tidak }}],
+
+backgroundColor: [
+'#43a047',
+'#e53935'
+],
+
+borderRadius:8,
+barThickness:60
+
+}]
+
+},
+
+options: {
+
+responsive:true,
+
+maintainAspectRatio:false,
+
+plugins:{
+legend:{
+display:false
+}
+},
+
+scales:{
+y:{
+beginAtZero:true,
+ticks:{
+stepSize:1
+}
+}
+}
+
+}
+
+});
+
+</script>
+
+
+
+<!-- LEAFLET MAP -->
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+var map=L.map('map').setView([-6.2,106.8],10);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+
+attribution:'© OpenStreetMap'
+
+}).addTo(map);
+
+{% for p in data %}
+
+{% if p.latitude and p.longitude %}
+
+var iconColor="blue";
+
+{% if p.status_kredit=="Layak" %}
+
+iconColor="green";
+
+{% else %}
+
+iconColor="red";
+
+{% endif %}
+
+L.circleMarker([{{p.latitude}},{{p.longitude}}],{
+
+color:iconColor,
+radius:8
+
+})
+
+.addTo(map)
+
+.bindPopup("<b>{{p.pemilik.username}}</b><br>Status: {{p.status_kredit}}");
+
+{% endif %}
+
+{% endfor %}
+
+</script>
+
+
+{% endblock %}

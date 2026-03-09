@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h3>Monitoring GPS</h3>
+
+<div id="map" style="height:500px;"></div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+var map = L.map('map').setView([-2.5, 118], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+{% for n in data %}
+L.marker([{{n.latitude}}, {{n.longitude}}])
+.addTo(map)
+.bindPopup("{{n.nama}}");
+{% endfor %}
+</script>
+
+{% endblock %}
