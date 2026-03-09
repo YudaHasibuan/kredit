@@ -51,57 +51,38 @@ model.fit(X_train, y_train)
 class User(db.Model, UserMixin):
 
     id = db.Column(db.Integer, primary_key=True)
-
     username = db.Column(db.String(100), unique=True)
-
     password = db.Column(db.String(255))
-
     role = db.Column(db.String(50))
 
     pengajuan = db.relationship("Pengajuan", backref="pemilik", lazy=True)
 
 
-# ======================
-# MODEL KENDARAAN
-# ======================
-
 class Kendaraan(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
-
     merk = db.Column(db.String(100))
-
     nama_motor = db.Column(db.String(100))
-
     harga = db.Column(db.Float)
-
     gambar = db.Column(db.String(200))
 
-
-# ======================
-# MODEL PENGAJUAN
-# ======================
 
 class Pengajuan(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
 
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
-
     kendaraan_id = db.Column(db.Integer, db.ForeignKey("kendaraan.id"))
 
     kendaraan = db.relationship("Kendaraan")
 
     umur = db.Column(db.Integer)
-
     penghasilan = db.Column(db.Float)
-
     lama_kredit = db.Column(db.Integer)
 
     status_kredit = db.Column(db.String(50))
 
     latitude = db.Column(db.Float)
-
     longitude = db.Column(db.Float)
 
 
@@ -131,7 +112,7 @@ with app.app_context():
         db.session.commit()
 
 # ======================
-# PREDICTION NAIVE BAYES
+# NAIVE BAYES PREDICTION
 # ======================
 
 def predict_kredit(umur, penghasilan, lama_kredit):
@@ -141,6 +122,23 @@ def predict_kredit(umur, penghasilan, lama_kredit):
     pred = model.predict(data)
 
     return "Layak" if pred[0] == 1 else "Tidak Layak"
+
+
+# ======================
+# SIMULASI KREDIT
+# ======================
+
+def simulasi_kredit(harga_motor, lama_kredit):
+
+    bunga = 0.02  # bunga 2%
+
+    total_bunga = harga_motor * bunga * lama_kredit
+
+    total_pembayaran = harga_motor + total_bunga
+
+    cicilan_per_bulan = total_pembayaran / lama_kredit
+
+    return round(cicilan_per_bulan, 2), round(total_pembayaran, 2)
 
 # ======================
 # LOGIN
@@ -169,6 +167,7 @@ def login():
 # ======================
 # REGISTER
 # ======================
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
 
@@ -176,10 +175,6 @@ def register():
 
         username = request.form.get("username")
         password = request.form.get("password")
-
-        if not username or not password:
-            flash("Username dan password wajib diisi")
-            return redirect(url_for("register"))
 
         hashed = bcrypt.generate_password_hash(password).decode("utf-8")
 
@@ -209,7 +204,7 @@ def logout():
     return redirect(url_for("login"))
 
 # ======================
-# DASHBOARD ADMIN
+# ADMIN DASHBOARD
 # ======================
 
 @app.route("/admin/dashboard")
@@ -224,7 +219,6 @@ def dashboard_admin():
     total = len(data)
 
     layak = len([d for d in data if d.status_kredit == "Layak"])
-
     tidak = len([d for d in data if d.status_kredit == "Tidak Layak"])
 
     return render_template(
@@ -243,23 +237,18 @@ def dashboard_admin():
 @login_required
 def kendaraan_admin():
 
-    if current_user.role != "admin":
-        return redirect(url_for("dashboard_user"))
-
     data = Kendaraan.query.all()
 
     return render_template("admin_kendaraan.html", data=data)
 
+
 # ======================
-# TAMBAH KENDARAAN
+# TAMBAH MOTOR
 # ======================
 
 @app.route("/admin/kendaraan/tambah", methods=["GET","POST"])
 @login_required
 def tambah_kendaraan():
-
-    if current_user.role != "admin":
-        return redirect(url_for("dashboard_user"))
 
     if request.method == "POST":
 
@@ -288,12 +277,11 @@ def tambah_kendaraan():
         return redirect(url_for("kendaraan_admin"))
 
     return render_template("tambah_kendaraan.html")
+
+
 @app.route("/admin/kendaraan/hapus/<int:id>")
 @login_required
 def hapus_kendaraan(id):
-
-    if current_user.role != "admin":
-        return redirect(url_for("dashboard_user"))
 
     motor = Kendaraan.query.get_or_404(id)
 
@@ -322,9 +310,6 @@ def list_motor():
 @login_required
 def dashboard_user():
 
-    if current_user.role == "admin":
-        return redirect(url_for("dashboard_admin"))
-
     data = Pengajuan.query.filter_by(user_id=current_user.id).all()
 
     return render_template("user_dashboard.html", data=data)
@@ -333,48 +318,47 @@ def dashboard_user():
 # PENGAJUAN KREDIT
 # ======================
 
-@app.route("/user/pengajuan/<int:kendaraan_id>", methods=["GET", "POST"])
+@app.route("/user/pengajuan/<int:kendaraan_id>", methods=["GET","POST"])
 @login_required
 def pengajuan(kendaraan_id):
 
     kendaraan = Kendaraan.query.get_or_404(kendaraan_id)
 
+    cicilan = None
+    total = None
+
     if request.method == "POST":
 
         umur = int(request.form["umur"])
-
         penghasilan = float(request.form["penghasilan"])
-
         lama_kredit = int(request.form["lama_kredit"])
 
         hasil = predict_kredit(umur, penghasilan, lama_kredit)
 
+        cicilan, total = simulasi_kredit(kendaraan.harga, lama_kredit)
+
         p = Pengajuan(
-
             user_id=current_user.id,
-
             kendaraan_id=kendaraan_id,
-
             umur=umur,
-
             penghasilan=penghasilan,
-
             lama_kredit=lama_kredit,
-
             status_kredit=hasil,
-
             latitude=float(request.form["latitude"]) if request.form["latitude"] else None,
-
             longitude=float(request.form["longitude"]) if request.form["longitude"] else None
         )
 
         db.session.add(p)
-
         db.session.commit()
 
         return redirect(url_for("dashboard_user"))
 
-    return render_template("pengajuan.html", kendaraan=kendaraan)
+    return render_template(
+        "pengajuan.html",
+        kendaraan=kendaraan,
+        cicilan=cicilan,
+        total=total
+    )
 
 # ======================
 # ANALISIS MODEL
@@ -387,11 +371,8 @@ def analisis():
     y_pred = model.predict(X_train)
 
     acc = accuracy_score(y_train, y_pred)
-
     precision = precision_score(y_train, y_pred)
-
     recall = recall_score(y_train, y_pred)
-
     cm = confusion_matrix(y_train, y_pred)
 
     return render_template(

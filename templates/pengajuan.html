@@ -12,7 +12,7 @@
 
 {% if kendaraan.gambar %}
 <img src="{{ url_for('static', filename='uploads/' + kendaraan.gambar) }}" 
-class="img-fluid rounded" style="max-height:200px;">
+class="img-fluid rounded" style="max-height:220px;">
 {% endif %}
 
 </div>
@@ -28,6 +28,24 @@ Harga Motor
 <h3 class="text-success">
 Rp {{ "{:,.0f}".format(kendaraan.harga) }}
 </h3>
+
+
+<!-- SIMULASI KREDIT -->
+<div class="alert alert-success mt-3">
+
+<b>Simulasi Kredit</b>
+
+<br>
+
+Total Pembayaran :
+<b id="total_bayar">-</b>
+
+<br>
+
+Cicilan per bulan :
+<b id="cicilan_bulan">-</b>
+
+</div>
 
 </div>
 
@@ -72,9 +90,7 @@ Lokasi Anda akan terdeteksi otomatis.
 <br>
 
 <small id="lokasi-status">
-
 Mendeteksi lokasi...
-
 </small>
 
 </div>
@@ -84,13 +100,48 @@ Mendeteksi lokasi...
 </div>
 
 <button class="btn btn-success w-100">
-
 Kirim Pengajuan Kredit
-
 </button>
 
 </form>
 
+
+<!-- ======================
+SIMULASI CICILAN OTOMATIS
+====================== -->
+
+<script>
+
+const hargaMotor = {{ kendaraan.harga }};
+const bunga = 0.02;
+
+document.querySelector("input[name='lama_kredit']")
+.addEventListener("input", function(){
+
+    let bulan = parseInt(this.value);
+
+    if(!bulan) return;
+
+    let totalBunga = hargaMotor * bunga * bulan;
+
+    let totalBayar = hargaMotor + totalBunga;
+
+    let cicilan = totalBayar / bulan;
+
+    document.getElementById("total_bayar").innerHTML =
+    "Rp " + totalBayar.toLocaleString("id-ID");
+
+    document.getElementById("cicilan_bulan").innerHTML =
+    "Rp " + cicilan.toLocaleString("id-ID");
+
+});
+
+</script>
+
+
+<!-- ======================
+GPS USER
+====================== -->
 
 <script>
 
@@ -107,7 +158,6 @@ document.getElementById("latitude").value = position.coords.latitude;
 document.getElementById("longitude").value = position.coords.longitude;
 
 document.getElementById("lokasi-status").innerHTML =
-
 "Lokasi berhasil dideteksi ✓";
 
 },
@@ -115,17 +165,13 @@ document.getElementById("lokasi-status").innerHTML =
 function(error){
 
 document.getElementById("lokasi-status").innerHTML =
-
 "Gagal mendeteksi lokasi. Aktifkan GPS.";
 
-}
-
-);
+});
 
 }else{
 
 document.getElementById("lokasi-status").innerHTML =
-
 "Browser tidak mendukung GPS.";
 
 }
